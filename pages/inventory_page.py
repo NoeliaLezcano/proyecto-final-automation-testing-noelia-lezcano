@@ -1,7 +1,9 @@
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support import expected_conditions as EC
 from pages.base_page import BasePage
+import logging
 
+logger = logging.getLogger(__name__)
 
 class InventoryPage(BasePage):
     """Page Object de la pagina de productos (/inventory.html)."""
@@ -25,14 +27,17 @@ class InventoryPage(BasePage):
         return self.driver.title
 
     def obtener_nombre_primer_producto(self):
-        return self.obtener_productos()[0].find_element(*self.NOMBRE_PRODUCTO).text
+        nombre = self.obtener_productos()[0].find_element(*self.NOMBRE_PRODUCTO).text
+        logger.info("Nombre del primer producto: '%s'", nombre)
+        return nombre
 
     def obtener_precio_primer_producto(self):
         return self.obtener_productos()[0].find_element(*self.PRECIO_PRODUCTO).text
 
     def agregar_primer_producto(self):
         """Hace click en 'Add to cart' del primer producto."""
-        self.obtener_productos()[0].find_element(By.TAG_NAME, "button").click()
+        logger.info("Agregando el primer producto al carrito")
+        self.obtener_productos()[0].find_element(By.TAG_NAME, "button").click() 
 
     def obtener_texto_boton_primer_producto(self):
         """Espera a que el boton cambie a 'Remove' y devuelve su texto."""

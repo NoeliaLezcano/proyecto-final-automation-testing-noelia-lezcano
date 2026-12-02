@@ -1,4 +1,8 @@
+import logging
+
 import requests
+
+logger = logging.getLogger(__name__)
 
 
 class ClienteAPI:
@@ -10,10 +14,24 @@ class ClienteAPI:
         self.sesion = requests.Session()
 
     def get(self, endpoint, **kwargs):
-        return self.sesion.get(f"{self.url_base}{endpoint}", timeout=self.timeout, **kwargs)
-
+        logger.info("GET %s%s", self.url_base, endpoint)
+        respuesta = self.sesion.get(f"{self.url_base}{endpoint}", timeout=self.timeout, **kwargs)
+        self._registrar_respuesta(respuesta)
+        return respuesta
+    
     def post(self, endpoint, datos):
-        return self.sesion.post(f"{self.url_base}{endpoint}", json=datos, timeout=self.timeout)
-
+        logger.info("POST %s%s | datos enviados: %s", self.url_base, endpoint, datos)
+        respuesta = self.sesion.post(f"{self.url_base}{endpoint}", json=datos, timeout=self.timeout)
+        self._registrar_respuesta(respuesta)
+        return respuesta
+    
     def delete(self, endpoint):
-        return self.sesion.delete(f"{self.url_base}{endpoint}", timeout=self.timeout)
+        logger.info("DELETE %s%s", self.url_base, endpoint)
+        respuesta = self.sesion.delete(f"{self.url_base}{endpoint}", timeout=self.timeout)
+        self._registrar_respuesta(respuesta)
+        return respuesta
+
+    @staticmethod
+    def _registrar_respuesta(respuesta):
+        logger.info("Respuesta: status %s en %.0f ms", respuesta.status_code,
+                    respuesta.elapsed.total_seconds() * 1000)

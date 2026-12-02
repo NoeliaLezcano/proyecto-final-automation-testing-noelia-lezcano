@@ -1,7 +1,9 @@
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support import expected_conditions as EC
 from pages.base_page import BasePage
+import logging
 
+logger = logging.getLogger(__name__)
 
 class CartPage(BasePage):
     """Page Object del carrito (/cart.html)."""
@@ -12,7 +14,9 @@ class CartPage(BasePage):
 
     def obtener_nombres_productos(self):
         items = self.wait.until(EC.presence_of_all_elements_located(self.PRODUCTOS_CARRITO))
-        return [item.find_element(*self.NOMBRE_PRODUCTO).text for item in items]
+        nombres = [item.find_element(*self.NOMBRE_PRODUCTO).text for item in items]
+        logger.info("Productos en el carrito: %s", nombres)
+        return nombres
 
     def ir_a_checkout(self):
         self.hacer_click(self.BOTON_CHECKOUT)
